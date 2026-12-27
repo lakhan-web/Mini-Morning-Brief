@@ -1,0 +1,43 @@
+# docker compose up  ->  Postgres + migrations/import + API (:4000) + web (:3000)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: morning_brief
+    ports: ["5432:5432"]
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d morning_brief"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  db-setup:
+    build: { context: ., target: db-setup }
+    environment: &db-env
+      DATABASE_URL: postgres://postgres:postgres@db:5432/morning_brief
+      DATABASE_SSL: "false"
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    build: { context: ., target: api }
+    environment:
+      <<: *db-env
+      PORT: "4000"
+      CORS_ORIGIN: http://localhost:3000
+    ports: ["4000:4000"]
+    depends_on:
+      db-setup: { condition: service_completed_successfully }
+
+  web:
+    build: { context: ., target: web, args: { API_URL: "http://api:4000" } }
+    environment:
+      API_URL: http://api:4000
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes:
+  db-data:

@@ -1,0 +1,24 @@
+{
+  "name": "mini-morning-brief",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Watchlist + fact-only morning brief built from end-of-day price data",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "db:local": "npm run local --workspace @mmb/db",
+    "db:migrate": "npm run migrate --workspace @mmb/db",
+    "db:import": "npm run import --workspace @mmb/db --",
+    "db:setup": "npm run db:migrate && npm run db:import",
+    "dev:api": "npm run start:dev --workspace @mmb/api",
+    "dev:web": "npm run dev --workspace @mmb/web",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}
