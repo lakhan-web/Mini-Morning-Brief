@@ -39,7 +39,7 @@
   "jest": {
     "preset": "ts-jest",
     "testEnvironment": "node",
-    "roots": ["<rootDir>/src", "<rootDir>/test"],
+    "roots": ["<rootDir>/src"],
     "testRegex": ".*\\.(spec|e2e-spec)\\.ts$"
   }
 }
